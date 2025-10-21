@@ -58,7 +58,7 @@ function parseNaturalLanguage(query) {
   }
 
   return {
-    original_query: raw,
+    original: query,
     parsed_filters: filters,
   };
 }

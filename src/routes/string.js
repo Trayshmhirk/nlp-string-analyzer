@@ -76,7 +76,10 @@ router.get("/filter-by-natural-language", (req, res) => {
     return res.status(200).json({
       data: results,
       count: results.length,
-      interpreted_query: parsed,
+      interpreted_query: {
+        original: parsed.original,
+        parsed_filters: parsed.parsed_filters,
+      },
     });
   } catch (error) {
     // parser throws when unable to parse
@@ -168,18 +171,18 @@ router.get("/", (req, res) => {
 
       results = results.filter(
         (item) =>
-          (item.properties.unique_characters[contains_character] || 0) > 0
+          (item.properties.character_frequency_map[contains_character] || 0) > 0
       );
     }
 
     const filters_applied = {};
 
     for (const key of [
-      is_palindrome,
-      min_length,
-      max_length,
-      word_count,
-      contains_character,
+      "is_palindrome",
+      "min_length",
+      "max_length",
+      "word_count",
+      "contains_character",
     ]) {
       if (typeof req.query[key] !== "undefined") {
         filters_applied[key] = req.query[key];
@@ -206,7 +209,7 @@ router.delete("/:string_value", (req, res) => {
     return res.status(404).json({ error: "String not found" });
   }
 
-  return res.status(200).json({ message: "String deleted" });
+  return res.status(204).send();
 });
 
 module.exports = router;
